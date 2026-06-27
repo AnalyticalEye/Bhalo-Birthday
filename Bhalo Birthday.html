@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Bhalo 🎂</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&family=Dancing+Script:wght@600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:    #f472b6;
+    --violet:  #a78bfa;
+    --gold:    #fbbf24;
+    --peach:   #fb923c;
+    --mint:    #34d399;
+    --sky:     #38bdf8;
+    --dark:    #0f0720;
+    --glass:   rgba(255,255,255,0.08);
+    --glass2:  rgba(255,255,255,0.14);
+    --border:  rgba(255,255,255,0.18);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: #fff;
+    overflow: hidden;
+    height: 100dvh;
+    width: 100vw;
+    position: relative;
+  }
+
+  /* ── Canvas layers ── */
+  #bgCanvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+  #fxCanvas {
+    position: fixed; inset: 0; z-index: 99; pointer-events: none;
+  }
+
+  /* ── Step container ── */
+  .steps-wrap {
+    position: relative; z-index: 10;
+    width: 100%; height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .step {
+    position: absolute;
+    width: min(90vw, 520px);
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+    pointer-events: none;
+    transition: opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1);
+  }
+  .step.active {
+    opacity: 1; transform: none; pointer-events: all;
+  }
+  .step.out {
+    opacity: 0; transform: translateY(-40px) scale(0.96);
+  }
+
+  /* ── Glassmorphism card ── */
+  .glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: clamp(28px, 6vw, 52px);
+    box-shadow: 0 8px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+    text-align: center;
+  }
+
+  /* ── Typography ── */
+  .display {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    background: linear-gradient(135deg, var(--rose), var(--violet), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.15;
+    margin-bottom: .5rem;
+  }
+  .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(.95rem, 2.5vw, 1.15rem);
+    color: rgba(255,255,255,.7);
+    margin-bottom: 1.8rem;
+    letter-spacing: .02em;
+  }
+  .body-text {
+    font-size: clamp(.9rem, 2.2vw, 1.05rem);
+    line-height: 1.75;
+    color: rgba(255,255,255,.82);
+  }
+  .name-highlight {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3em;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 1.6rem;
+    padding: 14px 36px;
+    border-radius: 50px;
+    border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: .95rem; font-weight: 500; letter-spacing: .04em;
+    background: linear-gradient(135deg, var(--rose), var(--violet));
+    color: #fff;
+    box-shadow: 0 4px 24px rgba(167,139,250,.45);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(167,139,250,.6); }
+  .btn:active { transform: scale(.97); }
+  .btn.gold { background: linear-gradient(135deg, var(--gold), var(--peach)); box-shadow: 0 4px 24px rgba(251,191,36,.4); }
+  .btn.mint { background: linear-gradient(135deg, var(--mint), var(--sky)); box-shadow: 0 4px 24px rgba(52,211,153,.4); }
+  .btn.replay { background: linear-gradient(135deg, #8b5cf6, #ec4899); margin-top: .8rem; }
+
+  /* ── Step 1: Welcome ── */
+  #s1 .emoji-big { font-size: clamp(3rem, 10vw, 5rem); display: block; margin-bottom: 1rem; animation: float 3s ease-in-out infinite; }
+  .progress-dots { display: flex; justify-content: center; gap: 8px; margin-top: 1.6rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .3s; }
+  .dot.active { background: var(--rose); }
+
+  /* ── Step 2: Typewriter ── */
+  #typewriter-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.8vw, 1.25rem);
+    line-height: 1.85;
+    color: rgba(255,255,255,.9);
+    min-height: 160px;
+  }
+  .cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--rose); margin-left: 2px; animation: blink .7s infinite; vertical-align: text-bottom; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── Step 3: Compliments ── */
+  .compliment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1.2rem 0; }
+  .compliment-pill {
+    background: var(--glass2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 10px;
+    font-size: clamp(.78rem, 2vw, .9rem);
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .4s, transform .4s;
+  }
+  .compliment-pill.show { opacity:1; transform:none; }
+  .compliment-pill span { display: block; font-size: 1.4em; margin-bottom: 4px; }
+
+  /* ── Step 4: Gift box ── */
+  .gift-wrap { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; }
+  .gift-box {
+    width: clamp(100px,28vw,140px); height: clamp(100px,28vw,140px);
+    position: relative; cursor: pointer;
+    transition: transform .3s;
+  }
+  .gift-box:hover { transform: scale(1.06) rotate(-2deg); }
+  .gift-lid, .gift-body {
+    position: absolute; left: 0; right: 0;
+    border-radius: 10px;
+  }
+  .gift-body {
+    bottom: 0; height: 65%;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+    box-shadow: 0 8px 30px rgba(244,114,182,.4);
+  }
+  .gift-lid {
+    top: 0; height: 38%;
+    background: linear-gradient(135deg, #fb923c, #fbbf24);
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 4px 20px rgba(251,191,36,.4);
+    transform-origin: top center;
+    transition: transform .6s cubic-bezier(.34,1.56,.64,1);
+  }
+  .gift-ribbon-v {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 100%; background: rgba(255,255,255,.4); border-radius: 4px; z-index:1;
+  }
+  .gift-ribbon-h {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    height: 14px; width: 100%; background: rgba(255,255,255,.4); border-radius: 4px; z-index:1;
+  }
+  .gift-bow {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    font-size: 2rem; z-index: 2;
+  }
+  .gift-box.opened .gift-lid { transform: rotateX(-110deg); }
+  .gift-reveal {
+    opacity: 0; transform: scale(.5);
+    transition: opacity .5s .3s, transform .5s .3s cubic-bezier(.34,1.56,.64,1);
+    font-size: clamp(1rem, 2.6vw, 1.1rem);
+    color: rgba(255,255,255,.9); text-align: center;
+  }
+  .gift-reveal.show { opacity:1; transform: scale(1); }
+
+  /* ── Step 5: Cake ── */
+  .cake-scene { position: relative; display: flex; justify-content: center; margin: 1rem 0; }
+  .cake-svg-wrap { position: relative; display: inline-block; }
+  .cake-svg { width: clamp(140px,38vw,180px); }
+  .candle-flames { position: absolute; display: flex; gap: clamp(12px,3vw,18px); top: clamp(-36px,-8vw,-24px); left: 50%; transform: translateX(-50%); }
+  .flame {
+    width: clamp(14px,3.5vw,18px); height: clamp(22px,5.5vw,28px);
+    background: radial-gradient(ellipse at 50% 80%, #fbbf24 0%, #f97316 55%, transparent 100%);
+    border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+    position: relative;
+    animation: flicker 1.2s ease-in-out infinite alternate;
+    transform-origin: bottom center;
+  }
+  .flame::after {
+    content:''; position: absolute; inset: 20% 30% 0;
+    background: rgba(255,255,255,.55);
+    border-radius: 50%;
+  }
+  @keyframes flicker { 0%{transform:scaleX(1) rotate(-3deg)} 100%{transform:scaleX(.85) rotate(3deg)} }
+  .flame.blown { animation: blowOut .4s forwards; }
+  @keyframes blowOut {
+    0%{opacity:1;transform:scale(1)} 50%{transform:scale(1.4,0.3)} 100%{opacity:0;transform:scale(0)}
+  }
+  #blowBtn {
+    margin-top: .5rem;
+    padding: 12px 28px; border-radius: 50px;
+    background: linear-gradient(135deg, var(--gold), var(--peach));
+    border: none; color: #fff; font-size:.9rem; font-weight:500;
+    cursor: pointer; letter-spacing:.03em;
+    box-shadow: 0 4px 20px rgba(251,191,36,.45);
+    transition: transform .2s, box-shadow .2s;
+  }
+  #blowBtn:hover { transform: translateY(-2px); }
+
+  /* ── Step 6: Happy Birthday ── */
+  #s6 .hb-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.8rem, 9vw, 4.6rem);
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--gold), var(--rose), var(--violet));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    animation: pulse-glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse-glow { from{filter:drop-shadow(0 0 12px rgba(244,114,182,.5))} to{filter:drop-shadow(0 0 28px rgba(167,139,250,.8))} }
+
+  /* ── Step 7: Letter ── */
+  .letter-paper {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    padding: 24px 20px;
+    text-align: left;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(.85rem, 2.2vw, 1rem);
+    line-height: 1.9;
+    color: rgba(255,255,255,.85);
+    max-height: 250px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rose) transparent;
+  }
+  .letter-sig {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    background: linear-gradient(90deg, var(--rose), var(--violet));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-top: .8rem; text-align: right;
+  }
+
+  /* ── Step 8: Fireworks message ── */
+  #s8 .big-emoji { font-size: clamp(3rem, 10vw, 5rem); animation: spin-pop 1.5s ease-out; }
+  @keyframes spin-pop { 0%{transform:scale(0) rotate(-180deg)} 80%{transform:scale(1.15) rotate(10deg)} 100%{transform:scale(1) rotate(0)} }
+
+  /* ── Step 9: Final Surprise ── */
+  .surprise-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 1rem 0; }
+  .surprise-item {
+    background: var(--glass2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px 14px; width: 130px;
+    text-align: center; font-size: .85rem; color: rgba(255,255,255,.85);
+    opacity: 0; transform: scale(.8);
+    transition: opacity .4s, transform .4s;
+  }
+  .surprise-item.show { opacity:1; transform: scale(1); }
+  .surprise-item span { display: block; font-size: 1.8rem; margin-bottom: 6px; }
+
+  /* ── Floating elements ── */
+  .floaters { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .floater {
+    position: absolute; bottom: -80px;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { bottom: -80px; opacity:.7; transform: translateX(0) rotate(0); }
+    50%  { opacity:.9; transform: translateX(var(--sway)); }
+    100% { bottom: 110vh; opacity:0; transform: translateX(0) rotate(360deg); }
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  /* ── Progress ── */
+  .step-counter {
+    position: fixed; top: 16px; right: 20px; z-index: 50;
+    font-size: .75rem; color: rgba(255,255,255,.45);
+    letter-spacing: .08em;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width:400px) {
+    .glass-card { padding: 24px 18px; border-radius: 22px; }
+    .compliment-grid { grid-template-columns: 1fr; }
+    .surprise-grid .surprise-item { width: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="fxCanvas"></canvas>
+
+<!-- Floating emojis -->
+<div class="floaters" id="floaters"></div>
+
+<!-- Step counter -->
+<div class="step-counter" id="stepCounter">1 / 9</div>
+
+<div class="steps-wrap">
+
+  <!-- STEP 1: Welcome -->
+  <div class="step active" id="s1">
+    <div class="glass-card">
+      <span class="emoji-big">🎉</span>
+      <h1 class="display">Welcome,<br>Bhalo!</h1>
+      <p class="subtitle">Something magical was made just for you…</p>
+      <p class="body-text">Today is your day. Press the button below to begin a journey filled with love, surprises, and all the things that make you extraordinary.</p>
+      <button class="btn" onclick="nextStep()">Begin the Magic ✨</button>
+      <div class="progress-dots" id="dots"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Secret Message -->
+  <div class="step" id="s2">
+    <div class="glass-card">
+      <h2 class="display" style="font-size:clamp(1.6rem,5vw,2.4rem)">A Secret Message 💌</h2>
+      <p class="subtitle">Just for your eyes…</p>
+      <div id="typewriter-text"><span class="cursor"></span></div>
+      <button class="btn" id="skipBtn" onclick="skipTypewriter()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Compliments -->
+  <div class="step" id="s3">
+    <div class="glass-card">
+      <h2 class="display" style="font-size:clamp(1.6rem,5vw,2.4rem)">Why You're Amazing 🌸</h2>
+      <div class="compliment-grid" id="cGrid"></div>
+      <button class="btn" onclick="nextStep()">Keep Going 💫</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Gift Box -->
+  <div class="step" id="s4">
+    <div class="glass-card">
+      <h2 class="display" style="font-size:clamp(1.6rem,5vw,2.4rem)">A Gift for You 🎁</h2>
+      <p class="subtitle">Tap the box to unwrap your surprise…</p>
+      <div class="gift-wrap">
+        <div class="gift-box" id="giftBox" onclick="openGift()">
+          <div class="gift-ribbon-v"></div>
+          <div class="gift-ribbon-h"></div>
+          <div class="gift-lid">
+            <div class="gift-ribbon-v"></div>
+            <div class="gift-bow">🎀</div>
+          </div>
+          <div class="gift-body"></div>
+        </div>
+        <div class="gift-reveal" id="giftReveal">
+          <span style="font-size:2.5rem">💝</span><br>
+          The greatest gift you carry is <strong>your beautiful soul</strong> — your warmth, your laughter, and the love you give so freely.<br>That's your real treasure, Bhalo.
+        </div>
+      </div>
+      <button class="btn gold" id="giftNextBtn" style="opacity:.4;pointer-events:none" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Cake -->
+  <div class="step" id="s5">
+    <div class="glass-card">
+      <h2 class="display" style="font-size:clamp(1.6rem,5vw,2.4rem)">Make a Wish! 🎂</h2>
+      <p class="subtitle">Blow out the candles and wish for everything you deserve…</p>
+      <div class="cake-scene">
+        <div class="cake-svg-wrap">
+          <div class="candle-flames" id="flames">
+            <div class="flame" id="f1"></div>
+            <div class="flame" id="f2"></div>
+            <div class="flame" id="f3"></div>
+          </div>
+          <svg class="cake-svg" viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg">
+            <!-- candle sticks -->
+            <rect x="52" y="28" width="8" height="22" rx="3" fill="#f9a8d4"/>
+            <rect x="86" y="22" width="8" height="28" rx="3" fill="#c4b5fd"/>
+            <rect x="120" y="28" width="8" height="22" rx="3" fill="#fde68a"/>
+            <!-- top layer -->
+            <ellipse cx="90" cy="68" rx="52" ry="14" fill="#fbcfe8"/>
+            <rect x="38" y="68" width="104" height="22" rx="4" fill="#f9a8d4"/>
+            <!-- frosting drips -->
+            <path d="M50 68 Q58 82 66 68 Q74 82 82 68 Q90 82 98 68 Q106 82 114 68 Q122 82 130 68" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>
+            <!-- bottom layer -->
+            <ellipse cx="90" cy="92" rx="68" ry="16" fill="#c4b5fd"/>
+            <rect x="22" y="92" width="136" height="32" rx="5" fill="#a78bfa"/>
+            <!-- sprinkles -->
+            <rect x="40" y="98" width="6" height="3" rx="1.5" fill="#fbbf24" transform="rotate(-20,40,98)"/>
+            <rect x="65" y="105" width="6" height="3" rx="1.5" fill="#f472b6" transform="rotate(15,65,105)"/>
+            <rect x="95" y="100" width="6" height="3" rx="1.5" fill="#34d399" transform="rotate(-10,95,100)"/>
+            <rect x="125" y="108" width="6" height="3" rx="1.5" fill="#38bdf8" transform="rotate(25,125,108)"/>
+            <rect x="55" y="112" width="6" height="3" rx="1.5" fill="#fb923c" transform="rotate(-15,55,112)"/>
+            <rect x="110" y="96" width="6" height="3" rx="1.5" fill="#f472b6" transform="rotate(30,110,96)"/>
+            <!-- plate -->
+            <ellipse cx="90" cy="124" rx="75" ry="8" fill="rgba(255,255,255,0.15)"/>
+            <!-- "happy b-day" text on cake -->
+            <text x="90" y="114" text-anchor="middle" font-family="Dancing Script,cursive" font-size="11" fill="rgba(255,255,255,0.85)">Happy Birthday!</text>
+          </svg>
+        </div>
+      </div>
+      <button id="blowBtn" onclick="blowCandles()">💨 Blow the Candles!</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: Happy Birthday -->
+  <div class="step" id="s6">
+    <div class="glass-card">
+      <p class="hb-text">Happy<br>Birthday<br>Bhalo! 🎊</p>
+      <p class="subtitle" style="margin-top:1rem">You deserve every beautiful thing this world has to offer.</p>
+      <p class="body-text">May this year be filled with joy, adventure, love, and laughter — every single day!</p>
+      <button class="btn gold" onclick="nextStep()">Read My Letter 💌</button>
+    </div>
+  </div>
+
+  <!-- STEP 7: Letter -->
+  <div class="step" id="s7">
+    <div class="glass-card">
+      <h2 class="display" style="font-size:clamp(1.5rem,5vw,2.2rem)">A Letter to You 💜</h2>
+      <div class="letter-paper">
+        Dear Bhalo,<br><br>
+        On this very special day, I want you to know just how much you mean to the world. You carry light wherever you go — your smile can brighten the darkest of rooms, and your kindness leaves marks on hearts that last a lifetime.<br><br>
+        You've grown into someone truly remarkable. Your strength, your creativity, your compassion — these are gifts that the world needs more of. Never let anyone dim that radiance you carry so naturally.<br><br>
+        As you step into this new year of your life, I hope you hold onto your dreams tightly, walk boldly toward the things that make your heart race, and give yourself the same love you so generously give to others.<br><br>
+        You are enough. You are wonderful. You are loved.<br><br>
+        With all my heart,
+      </div>
+      <p class="letter-sig">Someone who cares 🌹</p>
+      <button class="btn" onclick="nextStep()">See the Fireworks 🎆</button>
+    </div>
+  </div>
+
+  <!-- STEP 8: Fireworks -->
+  <div class="step" id="s8">
+    <div class="glass-card">
+      <div class="big-emoji">🎆</div>
+      <h2 class="display" style="font-size:clamp(1.6rem,5vw,2.4rem)">The Sky is Yours!</h2>
+      <p class="subtitle">Watch the fireworks light up for you, Bhalo…</p>
+      <p class="body-text">Every burst of colour up there is a wish sent your way — a thousand sparkling moments, all for you.</p>
+      <button class="btn mint" onclick="nextStep()">One Last Surprise 🤫</button>
+    </div>
+  </div>
+
+  <!-- STEP 9: Final Surprise -->
+  <div class="step" id="s9">
+    <div class="glass-card">
+      <h2 class="display" style="font-size:clamp(1.5rem,5vw,2.2rem)">Your Birthday Blessings 🌟</h2>
+      <p class="subtitle">Everything the universe has been saving for you…</p>
+      <div class="surprise-grid" id="surpriseGrid"></div>
+      <p class="body-text" style="margin-top:.8rem;font-size:.9rem">May every single one come true this year. You deserve it all!</p>
+      <br>
+      <button class="btn replay" onclick="replayAll()">↺ Replay from Start</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ─── State ─── */
+let currentStep = 1;
+const totalSteps = 9;
+let typewriterTimer = null;
+let fireworksActive = false;
+let fireworksInterval = null;
+
+/* ─── Dots ─── */
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < totalSteps; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  dotsEl.appendChild(d);
+}
+function updateDots(n) {
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i < n));
+}
+function updateCounter(n) {
+  document.getElementById('stepCounter').textContent = n + ' / ' + totalSteps;
+}
+
+/* ─── Step navigation ─── */
+function goToStep(n) {
+  const prev = document.getElementById('s' + currentStep);
+  const next = document.getElementById('s' + n);
+  prev.classList.add('out');
+  setTimeout(() => { prev.classList.remove('active','out'); }, 550);
+  setTimeout(() => {
+    next.classList.add('active');
+    onStepEnter(n);
+  }, 300);
+  currentStep = n;
+  updateDots(n);
+  updateCounter(n);
+}
+
+function nextStep() {
+  if (currentStep < totalSteps) goToStep(currentStep + 1);
+}
+
+function onStepEnter(n) {
+  if (n === 2) startTypewriter();
+  if (n === 3) animateCompliments();
+  if (n === 6) launchCelebration();
+  if (n === 8) startFireworks();
+  else if (n !== 8) stopFireworks();
+  if (n === 9) animateSurprises();
+}
+
+/* ─── BG canvas — gradient nebula ─── */
+const bgC = document.getElementById('bgCanvas');
+const bgCtx = bgC.getContext('2d');
+function resizeBg() {
+  bgC.width = innerWidth; bgC.height = innerHeight;
+  drawBg();
+}
+function drawBg() {
+  bgCtx.clearRect(0,0,bgC.width,bgC.height);
+  // deep dark base
+  bgCtx.fillStyle = '#0f0720';
+  bgCtx.fillRect(0,0,bgC.width,bgC.height);
+  // nebula blobs
+  const blobs = [
+    {x:.15,y:.2,r:.35,c:'#4c1d95',a:.55},
+    {x:.8,y:.15,r:.28,c:'#9d174d',a:.4},
+    {x:.5,y:.8,r:.4,c:'#1e3a5f',a:.5},
+    {x:.9,y:.7,r:.3,c:'#5b21b6',a:.35},
+  ];
+  blobs.forEach(b => {
+    const gx = bgC.width*b.x, gy = bgC.height*b.y, gr = Math.max(bgC.width,bgC.height)*b.r;
+    const g = bgCtx.createRadialGradient(gx,gy,0,gx,gy,gr);
+    g.addColorStop(0, b.c + 'cc');
+    g.addColorStop(1, 'transparent');
+    bgCtx.globalAlpha = b.a;
+    bgCtx.fillStyle = g;
+    bgCtx.fillRect(0,0,bgC.width,bgC.height);
+  });
+  bgCtx.globalAlpha = 1;
+  drawStars();
+}
+function drawStars() {
+  const stars = 90;
+  for (let i = 0; i < stars; i++) {
+    const x = Math.random()*bgC.width, y = Math.random()*bgC.height;
+    const r = Math.random()*.8+.2;
+    bgCtx.beginPath();
+    bgCtx.arc(x,y,r,0,Math.PI*2);
+    bgCtx.fillStyle = `rgba(255,255,255,${Math.random()*.6+.2})`;
+    bgCtx.fill();
+  }
+}
+window.addEventListener('resize', resizeBg);
+resizeBg();
+
+/* ─── FX canvas — fireworks & confetti ─── */
+const fxC = document.getElementById('fxCanvas');
+const fxCtx = fxC.getContext('2d');
+function resizeFx() { fxC.width = innerWidth; fxC.height = innerHeight; }
+window.addEventListener('resize', resizeFx);
+resizeFx();
+
+const particles = [];
+function Particle(x,y,vx,vy,color,life,size=3) {
+  return {x,y,vx,vy,color,life,maxLife:life,size,dead:false};
+}
+function addFirework(cx,cy) {
+  const colors = ['#f472b6','#a78bfa','#fbbf24','#34d399','#38bdf8','#fb923c','#fff'];
+  const count = 60 + Math.random()*40;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI*2/count)*i + Math.random()*.15;
+    const speed = 2.5 + Math.random()*4;
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    particles.push(Particle(cx,cy,Math.cos(angle)*speed,Math.sin(angle)*speed,c,60+Math.random()*40,2+Math.random()*2));
+  }
+}
+function addConfetti() {
+  const colors = ['#f472b6','#a78bfa','#fbbf24','#34d399','#38bdf8','#fb923c'];
+  for (let i = 0; i < 8; i++) {
+    particles.push(Particle(
+      Math.random()*fxC.width, -10,
+      (Math.random()-.5)*3, 2+Math.random()*3,
+      colors[Math.floor(Math.random()*colors.length)],
+      120+Math.random()*60, 4+Math.random()*4
+    ));
+  }
+}
+function tickFx() {
+  fxCtx.clearRect(0,0,fxC.width,fxC.height);
+  for (let i = particles.length-1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vy += .06; // gravity
+    p.life--;
+    const a = p.life / p.maxLife;
+    fxCtx.globalAlpha = a;
+    fxCtx.fillStyle = p.color;
+    fxCtx.beginPath();
+    fxCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    fxCtx.fill();
+    if (p.life <= 0) particles.splice(i,1);
+  }
+  fxCtx.globalAlpha = 1;
+  requestAnimationFrame(tickFx);
+}
+tickFx();
+
+function startFireworks() {
+  fireworksActive = true;
+  const run = () => {
+    if (!fireworksActive) return;
+    addFirework(Math.random()*fxC.width*.8+fxC.width*.1, Math.random()*fxC.height*.5+50);
+    fireworksInterval = setTimeout(run, 600+Math.random()*600);
+  };
+  run();
+}
+function stopFireworks() {
+  fireworksActive = false;
+  clearTimeout(fireworksInterval);
+}
+
+function launchCelebration() {
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      addFirework(Math.random()*fxC.width*.8+fxC.width*.1, Math.random()*fxC.height*.4+50);
+      addConfetti();
+    }, i * 250);
+  }
+  confettiShower();
+}
+function confettiShower() {
+  let ticks = 0;
+  const go = () => {
+    addConfetti();
+    ticks++;
+    if (ticks < 30) setTimeout(go, 100);
+  };
+  go();
+}
+
+/* ─── Floating emojis ─── */
+const floaterEl = document.getElementById('floaters');
+const floaterEmojis = ['🎈','💖','🌸','⭐','🎀','💜','✨','🌺','🦋','💫'];
+function spawnFloater() {
+  const el = document.createElement('div');
+  el.className = 'floater';
+  el.textContent = floaterEmojis[Math.floor(Math.random()*floaterEmojis.length)];
+  const dur = 7+Math.random()*8;
+  const sway = (Math.random()-.5)*80 + 'px';
+  el.style.cssText = `left:${Math.random()*95}%;animation-duration:${dur}s;--sway:${sway};animation-delay:${Math.random()*2}s;font-size:${1+Math.random()}rem;`;
+  floaterEl.appendChild(el);
+  setTimeout(() => el.remove(), (dur+2)*1000);
+}
+setInterval(spawnFloater, 900);
+for (let i = 0; i < 5; i++) setTimeout(spawnFloater, i*200);
+
+/* ─── Typewriter ─── */
+const secretMsg = "Bhalo, you are the kind of person who makes the world softer just by being in it. Your laughter is contagious, your heart is boundless, and your spirit is an absolute wonder. On this beautiful day, I want you to know that you are truly, deeply, endlessly loved. 💕";
+
+function startTypewriter() {
+  const el = document.getElementById('typewriter-text');
+  el.innerHTML = '<span class="cursor"></span>';
+  let i = 0;
+  clearInterval(typewriterTimer);
+  typewriterTimer = setInterval(() => {
+    if (i >= secretMsg.length) {
+      clearInterval(typewriterTimer);
+      document.getElementById('skipBtn').textContent = 'Continue →';
+      setTimeout(nextStep, 2200);
+      return;
+    }
+    el.innerHTML = secretMsg.slice(0,i+1) + '<span class="cursor"></span>';
+    i++;
+  }, 42);
+}
+function skipTypewriter() {
+  clearInterval(typewriterTimer);
+  document.getElementById('typewriter-text').innerHTML = secretMsg + '<span class="cursor"></span>';
+  setTimeout(nextStep, 400);
+}
+
+/* ─── Compliments ─── */
+const compliments = [
+  {e:'🌟', t:'Radiant Soul'},
+  {e:'🧠', t:'Brilliantly Smart'},
+  {e:'💪', t:'Endlessly Strong'},
+  {e:'🎨', t:'Wildly Creative'},
+  {e:'😂', t:'Hilariously Funny'},
+  {e:'💝', t:'Deeply Loving'},
+  {e:'🦋', t:'Beautifully Unique'},
+  {e:'🌙', t:'Magically Dreamy'},
+];
+const cGrid = document.getElementById('cGrid');
+compliments.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'compliment-pill';
+  d.innerHTML = `<span>${c.e}</span>${c.t}`;
+  cGrid.appendChild(d);
+});
+function animateCompliments() {
+  const pills = cGrid.querySelectorAll('.compliment-pill');
+  pills.forEach((p,i) => setTimeout(() => p.classList.add('show'), 150*i));
+}
+
+/* ─── Gift Box ─── */
+function openGift() {
+  const box = document.getElementById('giftBox');
+  const reveal = document.getElementById('giftReveal');
+  const btn = document.getElementById('giftNextBtn');
+  if (box.classList.contains('opened')) return;
+  box.classList.add('opened');
+  for (let i=0;i<4;i++) setTimeout(() => {
+    addFirework(fxC.width/2+(Math.random()-.5)*200, fxC.height*.4+(Math.random()-.5)*100);
+  }, i*200);
+  setTimeout(() => reveal.classList.add('show'), 500);
+  setTimeout(() => {
+    btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+  }, 1200);
+}
+
+/* ─── Candles ─── */
+let candlesBlow = false;
+function blowCandles() {
+  if (candlesBlow) return;
+  candlesBlow = true;
+  const flames = document.querySelectorAll('.flame');
+  flames.forEach((f,i) => setTimeout(() => f.classList.add('blown'), i*300));
+  document.getElementById('blowBtn').textContent = '🌟 Wish Made!';
+  document.getElementById('blowBtn').disabled = true;
+  launchCelebration();
+  setTimeout(nextStep, 2000);
+}
+
+/* ─── Surprises ─── */
+const surprises = [
+  {e:'❤️',  t:'Endless Love'},
+  {e:'💰',  t:'Abundance'},
+  {e:'🏆',  t:'Success'},
+  {e:'🌍',  t:'Adventures'},
+  {e:'😂',  t:'More Laughter'},
+  {e:'🌸',  t:'Inner Peace'},
+];
+const sGrid = document.getElementById('surpriseGrid');
+surprises.forEach(s => {
+  const d = document.createElement('div');
+  d.className = 'surprise-item';
+  d.innerHTML = `<span>${s.e}</span>${s.t}`;
+  sGrid.appendChild(d);
+});
+function animateSurprises() {
+  document.querySelectorAll('.surprise-item').forEach((el,i) => setTimeout(() => el.classList.add('show'), 180*i));
+  launchCelebration();
+}
+
+/* ─── Replay ─── */
+function replayAll() {
+  stopFireworks();
+  particles.length = 0;
+  candlesBlow = false;
+  document.querySelectorAll('.flame').forEach(f => f.classList.remove('blown'));
+  document.getElementById('blowBtn').textContent = '💨 Blow the Candles!';
+  document.getElementById('blowBtn').disabled = false;
+  document.getElementById('giftBox').classList.remove('opened');
+  document.getElementById('giftReveal').classList.remove('show');
+  document.getElementById('giftNextBtn').style.opacity = '.4';
+  document.getElementById('giftNextBtn').style.pointerEvents = 'none';
+  document.querySelectorAll('.compliment-pill').forEach(p => p.classList.remove('show'));
+  document.querySelectorAll('.surprise-item').forEach(el => el.classList.remove('show'));
+  clearInterval(typewriterTimer);
+
+  const cur = document.getElementById('s' + currentStep);
+  cur.classList.add('out');
+  setTimeout(() => {
+    cur.classList.remove('active','out');
+    document.getElementById('s1').classList.add('active');
+    currentStep = 1;
+    updateDots(1);
+    updateCounter(1);
+  }, 500);
+}
+</script>
+</body>
+</html>
